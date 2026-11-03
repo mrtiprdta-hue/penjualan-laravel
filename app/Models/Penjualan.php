@@ -18,5 +18,9 @@ class Penjualan extends Model
         'total',
         'status'
     ];
+
+    protected $casts = [
+        'tanggal' => 'date',
+    ];
 }
 

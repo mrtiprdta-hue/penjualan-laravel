@@ -5,15 +5,26 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 class PenjualanController extends Controller
 {
- public function index()
- {
- $penjualan = Penjualan::query()
- ->orderByDesc('tanggal')
- ->orderByDesc('id')
- ->get();
- $totalOmzet = Penjualan::where('status', 'Selesai')->sum('total');
- return view('penjualan.index', compact('penjualan', 'totalOmzet'));
- }
+ public function index(Request $request)
+{
+    $search = $request->search;
+    $status = $request->status;
+
+    $penjualan = Penjualan::query()
+        ->when($search, function ($query, $search) {
+            $query->where('kode_transaksi', 'like', "%{$search}%")
+                  ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                  ->orWhere('nama_produk', 'like', "%{$search}%");
+        })
+        ->when($status, function ($query, $status) {
+            $query->where('status', $status);
+        })
+        ->get();
+
+    $totalOmzet = Penjualan::where('status', 'Selesai')->sum('total');
+
+    return view('penjualan.index', compact('penjualan', 'totalOmzet'));
+}
  public function create()
  {
  return view('penjualan.create');
